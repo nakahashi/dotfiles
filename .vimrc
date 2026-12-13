@@ -25,7 +25,6 @@ Plug 'editorconfig/editorconfig-vim'
 Plug 'Shougo/unite.vim'
 Plug 'Shougo/vimfiler.vim'
 Plug 'Shougo/neomru.vim'
-Plug 'Shougo/vimproc.vim'
 Plug 'w0ng/vim-hybrid'
 Plug 'ujihisa/unite-colorscheme'
 Plug 'albertorestifo/github.vim'
@@ -84,14 +83,6 @@ if executable('ag')
       \ '-i --vimgrep --hidden --ignore ' .
       \ '''.hg'' --ignore ''.svn'' --ignore ''.git'' --ignore ''.bzr'''
   let g:unite_source_grep_recursive_opt = ''
-endif
-
-if has('mac')
-  let g:vimproc_dll_path = '~/.vim/plugged/vimproc.vim/lib/vimproc_mac.so'
-elseif has('win32')
-  let g:vimproc_dll_path = '~/vimfiles/plugged/vimproc.vim/autoload/vimproc_win32.dll'
-elseif has('win64')
-  let g:vimproc_dll_path = '~/vimfiles/plugged/vimproc.vim/autoload/vimproc_win64.dll'
 endif
 
 " カラースキーマ
