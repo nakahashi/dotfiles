@@ -11,6 +11,8 @@ ln -sf ~/dotfiles/zsh/.zshenv ~/.zshenv
 ln -sf ~/dotfiles/Brewfile ~/Brewfile
 mkdir -p ~/.config/ghostty
 ln -sf ~/dotfiles/ghostty/config ~/.config/ghostty/config
-mkdir -p .vim/tmp
-mkdir -p ~/.config/nvim
-ln -sf ~/dotfiles/nvim/init.vim ~/.config/nvim/init.vim
+mkdir -p ~/.vim/tmp
+
+# vim-plug
+PLUG_URL=https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+[ -f ~/.vim/autoload/plug.vim ] || curl -fLo ~/.vim/autoload/plug.vim --create-dirs "$PLUG_URL"

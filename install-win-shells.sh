@@ -1,3 +1,5 @@
+#!/bin/bash
+
 APPS=(
   zsh
   curl

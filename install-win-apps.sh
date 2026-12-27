@@ -1,3 +1,5 @@
+#!/bin/bash
+
 install_windows_app() {
     local app_id=$1
     # winget list で ID を検索し、見つからなければインストール
@@ -12,7 +14,6 @@ install_windows_app() {
 if [ -e /etc/wsl.conf ]; then
     echo "Windows側のツールをインストール中..."
     # .exeをつけて呼び出すのがポイント
-    winget.exe install Microsoft.VisualStudioCode
-    winget.exe install Google.Chrome
+    install_windows_app Microsoft.VisualStudioCode
+    install_windows_app Google.Chrome
 fi
-
