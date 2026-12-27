@@ -1,7 +1,7 @@
 ""
 " 表示
 ""
-colorscheme summerfruit256
+silent! colorscheme summerfruit256
 " :Colors でプレビューしながら選べる
 
 " フォント

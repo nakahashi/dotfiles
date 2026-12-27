@@ -1,36 +1,58 @@
 ""
-" プラグイン
+" 初回起動の準備（tmp フォルダ・vim-plug）
 ""
-if has('win32') || has('win64')
-  call plug#begin('~/vimfiles/plugged')
-else
-  call plug#begin('~/.vim/plugged')
+let s:vimrc = expand('<sfile>:p')
+let s:vimdir = expand(has('win32') ? '~/vimfiles' : '~/.vim')
+if !isdirectory(s:vimdir . '/tmp')
+  call mkdir(s:vimdir . '/tmp', 'p')
 endif
 
-" カラースキーマ（.gvimrc で使用）
-Plug 'vim-scripts/summerfruit256.vim'
+let s:plug_vim = s:vimdir . '/autoload/plug.vim'
+if !filereadable(s:plug_vim) && executable('curl')
+  silent execute '!curl -fsLo ' . shellescape(s:plug_vim) . ' --create-dirs '
+    \ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+endif
 
-" EditorConfig
-Plug 'editorconfig/editorconfig-vim'
+""
+" プラグイン
+""
+if filereadable(s:plug_vim)
+  call plug#begin(s:vimdir . '/plugged')
 
-" ファジーファインダー
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
+  " カラースキーマ（.gvimrc で使用）
+  Plug 'vim-scripts/summerfruit256.vim'
 
-" Lint（rubocop）
-Plug 'dense-analysis/ale'
+  " EditorConfig
+  Plug 'editorconfig/editorconfig-vim'
 
-" syntax
-Plug 'slim-template/vim-slim'
-Plug 'nathanaelkane/vim-indent-guides'
-Plug 'kylef/apiblueprint.vim'
-Plug 'joker1007/vim-markdown-quote-syntax'
-Plug 'plasticboy/vim-markdown'
+  " ファジーファインダー
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+  Plug 'junegunn/fzf.vim'
 
-" IMEコントロール"
-Plug 'brglng/vim-im-select'
+  " Lint（rubocop）
+  Plug 'dense-analysis/ale'
 
-call plug#end()
+  " syntax
+  Plug 'slim-template/vim-slim'
+  Plug 'nathanaelkane/vim-indent-guides'
+  Plug 'kylef/apiblueprint.vim'
+  Plug 'joker1007/vim-markdown-quote-syntax'
+  Plug 'plasticboy/vim-markdown'
+
+  " IMEコントロール"
+  Plug 'brglng/vim-im-select'
+
+  call plug#end()
+
+  " 入っていないプラグインがあれば起動時にインストールする
+  augroup PlugAutoInstall
+    autocmd!
+    autocmd VimEnter * if len(filter(values(g:plugs), '!isdirectory(v:val.dir)'))
+      \ | PlugInstall --sync | execute 'source' s:vimrc
+      \ | if has('gui_running') && exists('$MYGVIMRC') | source $MYGVIMRC | endif
+      \ | endif
+  augroup END
+endif
 
 ""
 " fzf.vim
@@ -121,15 +143,9 @@ set hidden
 set autoread
 set nobackup
 set noswapfile
-if has('win32') || has('win64')
-  set directory=~/vimfiles/tmp
-  set backupdir=~/vimfiles/tmp
-  set undodir=~/vimfiles/tmp
-else
-  set directory=~/.vim/tmp
-  set backupdir=~/.vim/tmp
-  set undodir=~/.vim/tmp
-endif
+let &directory = s:vimdir . '/tmp'
+let &backupdir = s:vimdir . '/tmp'
+let &undodir = s:vimdir . '/tmp'
 
 " エンコード
 set encoding=utf-8
