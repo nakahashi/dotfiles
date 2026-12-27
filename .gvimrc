@@ -1,13 +1,8 @@
 ""
 " 表示
 ""
-" colorscheme lucario
 colorscheme summerfruit256
-" colorscheme lucius
-" :Unite -auto-preview colorscheme
-" colorscheme solarized
-" colorscheme github
-" colorscheme railscasts
+" :Colors でプレビューしながら選べる
 
 " フォント
 if has('win64')

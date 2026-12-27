@@ -2,8 +2,8 @@
 # main.zsh
 
 # env
-PATH=/usr/local/bin:/usr/bin:/bin:/sbin:/usr/sbin/:${PATH}
-export PATH
+typeset -U path PATH  # PATH の重複を除く
+path=(/usr/local/bin /usr/bin /bin /usr/sbin /sbin $path)
 export LANG=ja_JP.UTF-8
 
 # macvim
@@ -42,11 +42,24 @@ setopt hist_ignore_space
 setopt hist_reduce_blanks
 setopt extended_glob
 
-# WSL
-# Homebrew for Linux
-if [ -d "/home/linuxbrew/.linuxbrew" ]; then
+# Homebrew
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
 
+# PATH（先頭ほど優先）
+path=(
+  /opt/homebrew/share/google-cloud-sdk/bin
+  $HOME/.local/bin  # claude code
+  /opt/homebrew/opt/openssl@3/bin
+  $path
+  $HOME/bin  # embulk
+)
+
+# WSL
+if [ -d "/home/linuxbrew/.linuxbrew" ]; then
   alias open='explorer.exe'
   alias pbcopy='clip.exe'        # Macのクリップボードコピーを再現
   alias pbpaste='powershell.exe -command "Get-Clipboard"' # 貼り付けを再現

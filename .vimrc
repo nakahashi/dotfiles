@@ -1,37 +1,24 @@
 ""
 " プラグイン
 ""
-if has('win32') || has('wind64')
+if has('win32') || has('win64')
   call plug#begin('~/vimfiles/plugged')
 else
   call plug#begin('~/.vim/plugged')
 endif
 
-" カラースキーマ
-Plug 'altercation/vim-colors-solarized'
-Plug 'gosukiwi/vim-atom-dark'
-Plug 'jpo/vim-railscasts-theme'
-Plug 'tomasr/molokai'
-Plug 'sjl/badwolf'
-Plug 'jpo/vim-railscasts-theme'
-Plug 'raphamorim/lucario'
+" カラースキーマ（.gvimrc で使用）
 Plug 'vim-scripts/summerfruit256.vim'
-Plug 'jonathanfilip/vim-lucius'
 
 " EditorConfig
 Plug 'editorconfig/editorconfig-vim'
 
-" unite.vim
-Plug 'Shougo/unite.vim'
-Plug 'Shougo/vimfiler.vim'
-Plug 'Shougo/neomru.vim'
-Plug 'w0ng/vim-hybrid'
-Plug 'ujihisa/unite-colorscheme'
-Plug 'albertorestifo/github.vim'
-" :Unite -auto-preview colorscheme
+" ファジーファインダー
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
 
-" rubocop
-Plug 'scrooloose/syntastic'
+" Lint（rubocop）
+Plug 'dense-analysis/ale'
 
 " syntax
 Plug 'slim-template/vim-slim'
@@ -46,64 +33,63 @@ Plug 'brglng/vim-im-select'
 call plug#end()
 
 ""
-" unite.vim
+" fzf.vim
 ""
-let g:vimfiler_as_default_explorer = 1
-let g:vimfiler_safe_mode_by_default = 0
-let g:unite_enable_ignore_case = 1
-let g:unite_enable_smart_case = 1
-let g:unite_enable_start_insert = 1
-
-function! DispatchUniteFileRecAsyncOrGit()
-  if isdirectory(getcwd()."/.git")
-    Unite file_rec/git
+function! s:find_files()
+  if isdirectory(getcwd() . '/.git')
+    GFiles
   else
-    Unite file_rec/async
+    Files
   endif
 endfunction
 
-noremap <silent> ,b :Unite buffer<CR>
-noremap <silent> ,h :Unite file_mru<CR>
-noremap <silent> ,f :<C-u>call DispatchUniteFileRecAsyncOrGit()<CR>
-noremap <silent> ,e :VimFilerExplore<CR>
-
-" grep検索
-nnoremap <silent> ,g  :<C-u>Unite -buffer-name=search grep:.<CR>
-
-" カーソル位置の単語をgrep検索
-nnoremap <silent> ,cg :<C-u>Unite -buffer-name=search grep:.<CR><C-R><C-W>
-
-" grep検索結果の再呼出
-nnoremap <silent> ,r  :<C-u>UniteResume search-buffer<CR>
-
-" unite grep に ag(The Silver Searcher) を使う
-if executable('ag')
-  let g:unite_source_grep_command = 'ag'
-  let g:unite_source_grep_default_opts =
-      \ '-i --vimgrep --hidden --ignore ' .
-      \ '''.hg'' --ignore ''.svn'' --ignore ''.git'' --ignore ''.bzr'''
-  let g:unite_source_grep_recursive_opt = ''
+" grep: ripgrep があれば :Rg、なければ git grep
+if executable('rg')
+  command! -bang -nargs=* Grep call fzf#vim#grep(
+    \ 'rg --column --line-number --no-heading --color=always --smart-case --hidden --glob "!.git" -- ' . fzf#shellescape(<q-args>),
+    \ fzf#vim#with_preview(), <bang>0)
+else
+  command! -bang -nargs=* Grep call fzf#vim#grep(
+    \ 'git grep --line-number --column --ignore-case -- ' . fzf#shellescape(<q-args>),
+    \ fzf#vim#with_preview({ 'dir': systemlist('git rev-parse --show-toplevel')[0] }), <bang>0)
 endif
 
+noremap <silent> ,b :Buffers<CR>
+noremap <silent> ,h :History<CR>
+noremap <silent> ,f :<C-u>call <SID>find_files()<CR>
+noremap <silent> ,e :Explore<CR>
+
+" grep検索
+nnoremap <silent> ,g  :<C-u>Grep<CR>
+
+" カーソル位置の単語をgrep検索
+nnoremap <silent> ,cg :<C-u>Grep <C-R><C-W><CR>
+
+" カラースキーマをプレビューしながら選ぶ: :Colors
+
+""
+" netrw（,e のファイラー）
+""
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+
+""
 " カラースキーマ
 ""
 set background=light
 " set background=dark
 
 colorscheme default
-" colorscheme atom-dark-256
-" colorscheme molokai
-" colorscheme torte
-" colorscheme solarized
-" colorscheme badwolf
-" colorscheme railscasts
-" colorscheme hybrid
 
 ""
-" Rubocop
+" ALE（Rubocop）
 ""
-let g:syntastic_mode_map = { 'mode': 'passive', 'passive_filetypes': ['ruby'] }
-let g:syntastic_ruby_checkers = ['rubocop']
+" 指定した linter だけ使い、保存時のみチェックする
+let g:ale_linters_explicit = 1
+let g:ale_linters = { 'ruby': ['rubocop'] }
+let g:ale_lint_on_text_changed = 'never'
+let g:ale_lint_on_insert_leave = 0
+let g:ale_lint_on_enter = 0
 
 ""
 " 動作設定
@@ -135,7 +121,7 @@ set hidden
 set autoread
 set nobackup
 set noswapfile
-if has('win32') || has('wind64')
+if has('win32') || has('win64')
   set directory=~/vimfiles/tmp
   set backupdir=~/vimfiles/tmp
   set undodir=~/vimfiles/tmp
@@ -163,7 +149,6 @@ set hlsearch
 ""
 " 表示設定
 ""
-syntax enable
 syntax on
 set number
 set ruler
