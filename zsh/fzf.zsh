@@ -9,8 +9,7 @@ zle -N fbr-widget
 bindkey '^B' fbr-widget
 
 fbr() {
-  local branches branch
-  branches=$(git branch -vv) &&
-  branch=$(echo "$branches" | fzf +m) &&
-  git checkout $(echo "$branch" | awk '{print $1}' | sed "s/.* //")
+  local branch
+  branch=$(git branch -vv | fzf +m) &&
+  git switch "$(echo "$branch" | sed 's/^[*+ ]*//' | awk '{print $1}')"
 }

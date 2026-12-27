@@ -12,7 +12,3 @@ if [[ ! -f "$_GH_COMPLETION_CACHE" ]] || [[ $(command -v gh) -nt "$_GH_COMPLETIO
 fi
 [[ -f "$_GH_COMPLETION_CACHE" ]] && source "$_GH_COMPLETION_CACHE"
 unset _GH_COMPLETION_CACHE
-
-# ghostty
-# Ctrl+m で改行
-bindkey '9;5u' accept-line

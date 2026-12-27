@@ -7,28 +7,33 @@ colors
 
 # prompt
 autoload -Uz vcs_info
-zstyle ':vcs_info:*' enable git svn
-zstyle ':vcs_info:*' max-exports 6 # formatに入る変数の最大数
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:*' max-exports 4 # formatに入る変数の最大数
 zstyle ':vcs_info:git:*' check-for-changes true
-zstyle ':vcs_info:git:*' formats '%b@%r' '%c' '%u'
-zstyle ':vcs_info:git:*' actionformats '%b@%r|%a' '%c' '%u'
+zstyle ':vcs_info:git:*' formats '%b@%r' '%c' '%u' '%m'
+zstyle ':vcs_info:git:*' actionformats '%b@%r|%a' '%c' '%u' '%m'
+zstyle ':vcs_info:git+set-message:*' hooks git-untracked
 setopt prompt_subst
+# untracked ファイルがあれば %m に印を入れる（最後の format のときだけ調べる）
+function +vi-git-untracked {
+  [[ $1 == 3 ]] || return 0
+  if [[ -n $(git -C "${hook_com[base]}" ls-files --others --exclude-standard --directory --no-empty-directory 2>/dev/null | head -n 1) ]]; then
+    hook_com[misc]='?'
+  fi
+}
 function vcs_echo {
-  local st branch color
+  local color
   STY= LANG=en_US.UTF-8 vcs_info
-  st=`git status 2> /dev/null`
-  if [[ -z "$st" ]]; then
+  if [[ -z "$vcs_info_msg_0_" ]]; then
     PROMPT_VCS=""
     return
   fi
-  branch="$vcs_info_msg_0_"
-  if   [[ -n "$vcs_info_msg_1_" ]]; then color=${fg[green]} #staged
-  elif [[ -n "$vcs_info_msg_2_" ]]; then color=${fg[red]} #unstaged
-  elif [[ -n `echo "$st" | grep "^Untracked"` ]]; then color=${fg[blue]} # untracked
+  if   [[ -n "$vcs_info_msg_1_" ]]; then color=${fg[green]} # staged
+  elif [[ -n "$vcs_info_msg_2_" ]]; then color=${fg[red]}   # unstaged
+  elif [[ -n "$vcs_info_msg_3_" ]]; then color=${fg[blue]}  # untracked
   else color=${fg[cyan]}
   fi
-  PROMPT_VCS="%{$color%}(%{$branch%})%{$reset_color%}"
-  PROMPT_VCS=$(echo "$PROMPT_VCS" | sed -e s/@/"%F{yellow}@%f%{$color%}"/)
+  PROMPT_VCS="%{$color%}(${vcs_info_msg_0_/@/%F{yellow\}@%f%{$color%\}})%{$reset_color%}"
 }
 precmd() {
   vcs_echo

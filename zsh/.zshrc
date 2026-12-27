@@ -9,6 +9,6 @@ source $ZDOTDIR/dev.zsh
 source $ZDOTDIR/fzf.zsh
 
 # mise
-eval "$(mise activate zsh)"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
-source $ZDOTDIR/../.local.zsh
+[[ -f $ZDOTDIR/../.local.zsh ]] && source $ZDOTDIR/../.local.zsh

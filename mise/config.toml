@@ -1,0 +1,4 @@
+# mise のグローバル設定（~/.config/mise/config.toml にリンク）
+[tools]
+node = "26"
+ruby = "3.4"
