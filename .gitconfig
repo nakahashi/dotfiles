@@ -19,3 +19,6 @@
 	defaultBranch = main
 [push]
 	autoSetupRemote = true
+# マシン固有の設定（存在しなければ無視される）。最後に置くので共通設定を上書きできる
+[include]
+	path = ~/.gitconfig.local
