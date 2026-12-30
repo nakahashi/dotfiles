@@ -12,3 +12,5 @@ source $ZDOTDIR/fzf.zsh
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 [[ -f $ZDOTDIR/../.local.zsh ]] && source $ZDOTDIR/../.local.zsh
+
+export PATH="$HOME/.local/bin:$PATH"
